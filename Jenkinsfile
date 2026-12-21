@@ -4,6 +4,7 @@ pipeline {
     environment {
         DOCKER_IMAGE = 'tasneem786/hybrid-cloud-app'
         DOCKER_TAG = 'v1'
+        KUBECONFIG = '/var/lib/jenkins/.kube/config'
     }
 
     stages {
@@ -48,15 +49,28 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to Private Cloud') {
+            steps {
+                sh '''
+                    kubectl apply -f kubernetes/deployment.yaml
+                    kubectl apply -f kubernetes/service.yaml
+
+                    kubectl rollout restart deployment/hybrid-cloud-deployment
+
+                    kubectl rollout status deployment/hybrid-cloud-deployment --timeout=120s
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Application built, tested and pushed to Docker Hub successfully!'
+            echo 'Application successfully built, tested, pushed and deployed to Private Cloud!'
         }
 
         failure {
-            echo 'Pipeline failed. Check the Jenkins console output.'
+            echo 'Pipeline failed. Check the Console Output.'
             sh 'docker rm -f hybrid-test || true'
         }
     }
