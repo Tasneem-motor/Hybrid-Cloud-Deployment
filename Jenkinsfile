@@ -25,6 +25,7 @@ pipeline {
 
         stage('Test Application') {
             steps {
+                sh 'docker rm -f hybrid-test || true'
                 sh 'docker run -d -p 5001:5000 --name hybrid-test $DOCKER_IMAGE:$DOCKER_TAG'
                 sh 'sleep 5'
                 sh 'curl -f http://localhost:5001/health'
@@ -32,11 +33,26 @@ pipeline {
             }
         }
 
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USERNAME',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    sh '''
+                        echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+                        docker push $DOCKER_IMAGE:$DOCKER_TAG
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Application built and tested successfully!'
+            echo 'Application built, tested and pushed to Docker Hub successfully!'
         }
 
         failure {
