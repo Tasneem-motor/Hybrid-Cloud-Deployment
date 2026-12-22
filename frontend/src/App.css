@@ -1,0 +1,278 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #1e293b;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+  width: 245px;
+  background: #172554;
+  color: white;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+}
+
+.logo {
+  font-size: 23px;
+  margin-bottom: 45px;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sidebar nav a {
+  color: #cbd5e1;
+  text-decoration: none;
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+  background: #334a82;
+  color: white;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  color: #cbd5e1;
+  line-height: 25px;
+}
+
+.sidebar-bottom span {
+  font-size: 12px;
+}
+
+/* Main */
+
+.main-content {
+  margin-left: 245px;
+  width: calc(100% - 245px);
+  padding: 35px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.topbar h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.topbar p,
+.section-heading p {
+  color: #64748b;
+}
+
+.admin {
+  background: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+/* Statistics */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.stat-card,
+.cloud-card,
+.deploy-card,
+.info-section {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.stat-card span {
+  color: #64748b;
+}
+
+.stat-card h2 {
+  margin: 15px 0 8px;
+  color: #2563eb;
+}
+
+.stat-card p {
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* Cloud environments */
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin-bottom: 8px;
+}
+
+.cloud-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.cloud-icon {
+  font-size: 30px;
+  margin-bottom: 15px;
+}
+
+.cloud-card h3 {
+  margin-bottom: 12px;
+}
+
+.cloud-card p {
+  color: #64748b;
+  margin-bottom: 15px;
+}
+
+.tag {
+  display: inline-block;
+  background: #e0eafe;
+  color: #1d4ed8;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.cloud-detail {
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+/* Deployment */
+
+.deployment-section {
+  margin-bottom: 35px;
+}
+
+.deploy-card {
+  max-width: 650px;
+}
+
+.deploy-card label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: bold;
+}
+
+.deploy-card select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+
+.deploy-card button {
+  width: 100%;
+  padding: 14px;
+  background: #2563eb;
+  border: none;
+  color: white;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.deploy-card button:hover {
+  background: #1d4ed8;
+}
+
+.deploy-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-box {
+  background: #f1f5f9;
+  padding: 20px;
+  border-radius: 8px;
+  margin-top: 25px;
+  line-height: 28px;
+}
+
+/* Information sections */
+
+.info-section {
+  margin-bottom: 25px;
+}
+
+.info-section h2 {
+  margin-bottom: 15px;
+}
+
+.info-section p {
+  color: #64748b;
+  margin-bottom: 15px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cloud-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    display: none;
+  }
+
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+    padding: 20px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
