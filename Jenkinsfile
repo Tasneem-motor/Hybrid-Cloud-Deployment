@@ -37,13 +37,28 @@ pipeline {
             steps {
                 sh '''
                     docker rm -f hybrid-test || true
-                    docker run -d -p 5001:5000 --name hybrid-test $DOCKER_IMAGE:$DOCKER_TAG
-                    sleep 5
-                    curl -f http://localhost:5001/health
-                    docker rm -f hybrid-test
-                '''
-            }
-        }
+                    docker run -d  -p 5001:5000 --name hybrid-test $DOCKER_IMAGE:$DOCKER_TAG
+
+                    echo "Waiting for Flask application..."
+
+                    for i in $(seq 1 15)
+                    do
+                        if curl -fsS http://localhost:5001/health; then
+                            echo "Application health check successful!"
+                            docker rm -f hybrid-test
+                            exit 0
+                        fi
+
+                        echo "Waiting... attempt $i"
+                        sleep 2
+                    done
+
+                    echo "Application failed to start."
+                    docker logs hybrid-test
+                    exit 1
+                 '''
+             }
+         }
 
         stage('Push to Docker Hub') {
             steps {
