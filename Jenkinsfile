@@ -1,10 +1,19 @@
 pipeline {
     agent any
 
+    parameters {
+        choice(
+            name: 'DEPLOY_TARGET',
+            choices: ['Private Cloud', 'Public Cloud'],
+            description: 'Select where you want to deploy the application'
+        )
+    }
+
     environment {
         DOCKER_IMAGE = 'tasneem786/hybrid-cloud-app'
         DOCKER_TAG = 'v1'
         KUBECONFIG = '/var/lib/jenkins/.kube/config'
+        AWS_HOST = '16.176.1.156'
     }
 
     stages {
@@ -26,11 +35,13 @@ pipeline {
 
         stage('Test Application') {
             steps {
-                sh 'docker rm -f hybrid-test || true'
-                sh 'docker run -d -p 5001:5000 --name hybrid-test $DOCKER_IMAGE:$DOCKER_TAG'
-                sh 'sleep 5'
-                sh 'curl -f http://localhost:5001/health'
-                sh 'docker rm -f hybrid-test'
+                sh '''
+                    docker rm -f hybrid-test || true
+                    docker run -d -p 5001:5000 --name hybrid-test $DOCKER_IMAGE:$DOCKER_TAG
+                    sleep 5
+                    curl -f http://localhost:5001/health
+                    docker rm -f hybrid-test
+                '''
             }
         }
 
@@ -51,22 +62,61 @@ pipeline {
         }
 
         stage('Deploy to Private Cloud') {
+            when {
+                expression {
+                    params.DEPLOY_TARGET == 'Private Cloud'
+                }
+            }
             steps {
                 sh '''
                     kubectl apply -f kubernetes/deployment.yaml
                     kubectl apply -f kubernetes/service.yaml
-
                     kubectl rollout restart deployment/hybrid-cloud-deployment
-
                     kubectl rollout status deployment/hybrid-cloud-deployment --timeout=120s
                 '''
+            }
+        }
+
+        stage('Deploy to Public Cloud') {
+            when {
+                expression {
+                    params.DEPLOY_TARGET == 'Public Cloud'
+                }
+            }
+            steps {
+                withCredentials([sshUserPrivateKey(
+                    credentialsId: 'aws-ec2-ssh',
+                    keyFileVariable: 'SSH_KEY',
+                    usernameVariable: 'SSH_USER'
+                )]) {
+                    sh '''
+                        ssh -i "$SSH_KEY" \
+                            -o StrictHostKeyChecking=yes \
+                            "$SSH_USER@$AWS_HOST" '
+
+                            set -e
+
+                            sudo docker pull tasneem786/hybrid-cloud-app:v1
+
+                            sudo docker rm -f hybrid-app || true
+
+                            sudo docker run -d \
+                                --restart unless-stopped \
+                                -p 5000:5000 \
+                                --name hybrid-app \
+                                tasneem786/hybrid-cloud-app:v1
+
+                            echo "Application deployed successfully to AWS EC2"
+                        '
+                    '''
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Application successfully built, tested, pushed and deployed to Private Cloud!'
+            echo 'Application successfully built, tested and deployed!'
         }
 
         failure {
